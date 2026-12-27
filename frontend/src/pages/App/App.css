@@ -1,11 +1,17 @@
 .App {
   display: grid;
-  grid-template-rows: auto auto;
+  grid-template-rows: auto 1fr;
 }
 
 #main-section {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
+}
+.App {
+  background: #fff; /* pure white background */
+  min-height: 100vh;
+  color: #111; /* default black text */
+  font-family: 'Helvetica Neue', sans-serif;
 }

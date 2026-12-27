@@ -1,0 +1,113 @@
+/* Dusk pastels behind the player, lit by whatever it's doing outside. */
+
+.Sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 6% 4%, #7a5168, transparent 72%),
+    radial-gradient(80% 65% at 96% 10%, #6b4a7c, transparent 74%),
+    radial-gradient(85% 70% at 98% 92%, #43427a, transparent 74%),
+    radial-gradient(90% 70% at 2% 98%, #2f5e68, transparent 72%),
+    #3e3a62;
+}
+
+.Sky.is-sun {
+  background:
+    radial-gradient(100% 80% at 88% 0%, #b87565, transparent 72%),
+    radial-gradient(90% 70% at 4% 10%, #7c4f72, transparent 74%),
+    radial-gradient(90% 75% at 96% 96%, #59457f, transparent 74%),
+    radial-gradient(90% 70% at 2% 98%, #35607a, transparent 74%),
+    #59446f;
+}
+
+.Sky.is-rain {
+  background:
+    radial-gradient(90% 70% at 8% 2%, #53517c, transparent 74%),
+    radial-gradient(80% 65% at 96% 12%, #5c4a74, transparent 74%),
+    radial-gradient(85% 70% at 96% 94%, #333d68, transparent 74%),
+    radial-gradient(90% 70% at 2% 98%, #2a5561, transparent 74%),
+    #36405f;
+}
+
+.Sky.is-night {
+  background:
+    radial-gradient(90% 70% at 80% 0%, #4c4676, transparent 72%),
+    radial-gradient(90% 70% at 4% 20%, #4a3558, transparent 74%),
+    radial-gradient(90% 70% at 10% 100%, #234650, transparent 74%),
+    #2a2848;
+}
+
+/* ---------- Sun: beams fanning out from the top corner ---------- */
+.Sky-rays {
+  position: absolute;
+  top: 0;
+  right: 8%;
+  width: 260vmax;
+  height: 260vmax;
+  margin: -138vmax -130vmax 0 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 3deg,
+    rgba(255, 214, 170, 0.26) 6deg,
+    transparent 10deg 14deg,
+    rgba(255, 190, 190, 0.17) 17deg,
+    transparent 20deg 24deg
+  );
+  -webkit-mask: radial-gradient(circle, #000 4%, transparent 46%);
+  mask: radial-gradient(circle, #000 4%, transparent 46%);
+  animation: sweep 240s linear infinite;
+  will-change: transform;
+}
+
+.Sky-rays.is-second {
+  opacity: 0.75;
+  animation-duration: 330s;
+  animation-direction: reverse;
+}
+
+.Sky-sun {
+  position: absolute;
+  top: 0;
+  right: 8%;
+  width: 90vmax;
+  height: 90vmax;
+  margin: -53vmax -45vmax 0 0;
+  background: radial-gradient(circle, rgba(255, 226, 190, 0.72), rgba(255, 196, 160, 0.24) 34%, transparent 68%);
+}
+
+/* ---------- Cloud and night: a slow drift of pale light ---------- */
+.Sky-haze {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(38% 26% at 30% 34%, rgba(214, 200, 240, 0.24), transparent 100%),
+    radial-gradient(44% 24% at 72% 56%, rgba(180, 206, 236, 0.2), transparent 100%),
+    radial-gradient(36% 22% at 38% 78%, rgba(236, 190, 212, 0.16), transparent 100%);
+  animation: drift 50s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.is-night .Sky-haze {
+  opacity: 0.55;
+}
+
+.Sky-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes sweep {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes drift {
+  from { transform: translate3d(-9%, -3%, 0); }
+  to { transform: translate3d(9%, 4%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Sky-rays, .Sky-haze { animation: none; }
+}

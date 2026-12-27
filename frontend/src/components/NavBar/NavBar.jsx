@@ -1,38 +1,36 @@
-import { NavLink, Link, useNavigate } from 'react-router';
-import { logOut } from '../../services/authService';
+import { NavLink } from 'react-router-dom';
+import { useRadio } from '../../context/RadioContext';
 import './NavBar.css';
 
-export default function NavBar({ user, setUser }) {
-  const navigate = useNavigate();
-
-  function handleLogOut() {
-    logOut();
-    setUser(null);
-    // The <Link> that was clicked will navigate to "/"
-  }
+export default function NavBar() {
+  const { status, wanted, toggle, volume, setVolume } = useRadio();
 
   return (
     <nav className="NavBar">
-      <NavLink to="/">Home</NavLink>
-      &nbsp; | &nbsp;
-      {user ? (
-        <>
-          <NavLink to="/posts" end>
-            Post List
-          </NavLink>
-          &nbsp; | &nbsp;
-          <NavLink to="/posts/new">New Post</NavLink>
-          &nbsp; | &nbsp;
-          <Link to="/" onClick={handleLogOut}>Log Out</Link>
-          <span>Welcome, {user.name}</span>
-        </>
-      ) : (
-        <>
-          <NavLink to="/login">Log In</NavLink>
-          &nbsp; | &nbsp;
-          <NavLink to="/signup">Sign Up</NavLink>
-        </>
-      )}
+      <div className="nav-links">
+        <NavLink to="/">Home</NavLink>
+        <NavLink to="/shows">Shows</NavLink>
+        <NavLink to="/schedule">Schedule</NavLink>
+        <NavLink to="/live">Live</NavLink>
+      </div>
+
+      <div className="player">
+        <div className="now-playing">
+          {status.live ? <><strong>On air:</strong> {status.title || 'La Rosa Radio'}</> : 'Off air'}
+        </div>
+        <button onClick={toggle} disabled={!wanted && !status.live}>
+          {wanted ? 'Stop' : 'Play'}
+        </button>
+        <input
+          type="range"
+          aria-label="Volume"
+          min="0"
+          max="1"
+          step="0.01"
+          value={volume}
+          onChange={(e) => setVolume(Number(e.target.value))}
+        />
+      </div>
     </nav>
   );
 }

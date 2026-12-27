@@ -1,0 +1,61 @@
+.AdminPage {
+  padding: 20px;
+  max-width: 700px;
+  margin: 0 auto;
+  color: #222;
+}
+
+.show-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.show-form input,
+.show-form select {
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.show-form button {
+  padding: 6px 12px;
+  border: none;
+  background: #222;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.show-list {
+  list-style: none;
+  padding: 0;
+}
+
+.show-list li {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(6px);
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.show-list button {
+  background: #c0392b;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.AdminPage label,
+.AdminPage input,
+.AdminPage select,
+.AdminPage button {
+  font-size: 1rem;
+}

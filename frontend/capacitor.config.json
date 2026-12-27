@@ -1,0 +1,5 @@
+{
+  "appId": "com.yourname.radioshowapp",
+  "appName": "radio-show-app",
+  "webDir": "dist"
+}

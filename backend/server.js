@@ -1,37 +1,54 @@
-const path = require('path'); // Built into Node
+// backend/server.js
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const logger = require('morgan');
+const cors = require('cors');
+
+require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
+require('./db');
+const live = require('./live/liveServer');
+const guests = require('./live/guests');
+const requireDb = require('./middleware/requireDb');
+
 const app = express();
 
-// Process the secrets/config vars in .env
-require('dotenv').config();
+/* ------------------- CORS ------------------- */
+// The website is served from here, so it needs no entry. These are the
+// dev server and the iPhone app.
+app.use(cors({
+  origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'capacitor://localhost'],
+}));
 
-// Connect to the database
-require('./db');
-
-app.use(logger('dev'));
-// Serve static assets from the frontend's built code folder (dist)
-app.use(express.static(path.join(__dirname, '../frontend/dist')));
-// Note that express.urlencoded middleware is not needed
-// because forms are not submitted!
+/* --------------- Core middleware ------------ */
+app.use(logger('dev', { skip: (req) => ['/api/stream/status', '/api/weather'].includes(req.originalUrl) }));
 app.use(express.json());
 
-// Middleware to check the request's headers for a JWT and
-// verify that it's a valid.  If so, it will assign the
-// user object in the JWT's payload to req.user
-app.use(require('./middleware/checkToken'));
+/* ------------------- API -------------------- */
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
+app.use('/api/stream', require('./routes/stream'));
+app.use('/api/weather', require('./routes/weather'));
+app.use('/api/shows', requireDb, require('./routes/shows'));
+app.use('/api/schedule', requireDb, require('./routes/schedule'));
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
-// API Routes
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/posts', require('./routes/posts'));
+/* ------------- Built website ---------------- */
+const distPath = path.join(__dirname, '../frontend/dist');
+if (fs.existsSync(path.join(distPath, 'index.html'))) {
+  app.use(express.static(distPath));
+  app.get('/{*path}', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
+}
 
-
-// Use a "catch-all" route to deliver the frontend's production index.html
-app.get('/*splat', function (req, res) {
-  res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
-});
-
-const port = process.env.PORT || 3000;
-app.listen(port, () => {
+/* ------------------- Boot ------------------- */
+const port = process.env.PORT || 4000;
+const server = app.listen(port, (err) => {
+  if (err) {
+    console.error(`Can't open port ${port}: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`The express app is listening on ${port}`);
 });
+guests.attach(server);
+live.start({ port: Number(process.env.SOURCE_PORT) || 8000, password: process.env.SOURCE_PASSWORD });
+
+module.exports = app;

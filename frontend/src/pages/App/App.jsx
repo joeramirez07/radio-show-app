@@ -1,38 +1,41 @@
-import { useState } from 'react';
-import { Routes, Route } from 'react-router';
-import { getUser } from '../../services/authService';
-import HomePage from '../HomePage/HomePage';
-import PostListPage from '../PostListPage/PostListPage';
-import NewPostPage from '../NewPostPage/NewPostPage';
-import SignUpPage from '../SignUpPage/SignUpPage';
-import LogInPage from '../LogInPage/LogInPage';
+import { Outlet, Routes, Route } from 'react-router-dom';
 import NavBar from '../../components/NavBar/NavBar';
+
+import HomePage from '../HomePage/HomePage';
+import GuestDJ from '../GuestDJ/GuestDJ';
+import Shows from '../Shows.jsx';
+import Schedule from '../Schedule.jsx';
+import AudioTest from '../AudioTest.jsx';
+import ShowDetail from '../Shows/ShowDetail.jsx';
+import AdminPage from '../AdminPage.jsx';
+
 import './App.css';
 
-export default function App() {
-  const [user, setUser] = useState(getUser());
-
+function WithNavBar() {
   return (
     <main className="App">
-      <NavBar user={user} setUser={setUser} />
+      <NavBar />
       <section id="main-section">
-        {user ? (
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/posts" element={<PostListPage />} />
-            <Route path="/posts/new" element={<NewPostPage />} />
-            <Route path="*" element={null} />
-          </Routes>
-        ) : (
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/signup" element={<SignUpPage setUser={setUser} />} />
-            <Route path="/login" element={<LogInPage setUser={setUser} />} />
-            <Route path="*" element={null} />
-          </Routes>
-        )}
+        <Outlet />
       </section>
     </main>
   );
 }
 
+export default function App() {
+  return (
+    <Routes>
+      {/* Pages for running the station. Listeners aren't linked to these. */}
+      <Route element={<WithNavBar />}>
+        <Route path="/shows" element={<Shows />} />
+        <Route path="/shows/:slug" element={<ShowDetail />} />
+        <Route path="/schedule" element={<Schedule />} />
+        <Route path="/audio-test" element={<AudioTest />} />
+        <Route path="/admin" element={<AdminPage />} />
+      </Route>
+      <Route path="/dj" element={<GuestDJ />} />
+      {/* Everything else is the player */}
+      <Route path="*" element={<HomePage />} />
+    </Routes>
+  );
+}

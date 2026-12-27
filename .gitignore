@@ -1,0 +1,14 @@
+node_modules
+.DS_Store
+
+# Passwords and settings
+.env
+.env.*
+
+# Built by the start script
+frontend/dist
+
+# Personal files
+extras
+project-structure.txt
+.vscode
