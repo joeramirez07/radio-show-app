@@ -2,13 +2,22 @@
 // Lets one guest DJ at a time broadcast from the /dj page, over a WebSocket.
 //   page -> station: {code, dj, title}, then MP3 pieces, and {title} to change the title
 //   station -> page: {live: true}, {listeners}, {error} or {ended}
+const crypto = require('crypto');
+const express = require('express');
 const { WebSocketServer } = require('ws');
 const live = require('./liveServer');
+const requireAdmin = require('../middleware/requireAdmin');
 
 const MAX_WRONG_CODES = 10; // a minute, from everyone together
 let code = process.env.GUEST_CODE || '';
 let wrongCodes = 0;
 setInterval(() => { wrongCodes = 0; }, 60000).unref();
+
+function newCode() {
+  const letters = 'abcdefghjkmnpqrstuvwxyz23456789'; // none that look alike
+  const pick = () => Array.from({ length: 5 }, () => letters[crypto.randomInt(letters.length)]).join('');
+  return `${pick()}-${pick()}`;
+}
 
 const clean = (text) => (typeof text === 'string' ? text.replace(/\s+/g, ' ').trim().slice(0, 60) : '');
 
@@ -70,4 +79,20 @@ function attach(server) {
   });
 }
 
-module.exports = { attach };
+// The guest controls on the Admin page. A code of null means no guest can go live.
+const router = express.Router();
+router.use(requireAdmin);
+const answer = (res) => res.set('Cache-Control', 'no-store').json({ code: code || null, ...live.status() });
+router.get('/', (_req, res) => answer(res));
+router.post('/link', (_req, res) => { // a new link; the old one stops working
+  code = newCode();
+  live.kickGuest('Joe has ended your set.');
+  answer(res);
+});
+router.delete('/link', (_req, res) => {
+  code = '';
+  live.kickGuest('Joe has ended your set.');
+  answer(res);
+});
+
+module.exports = { attach, router };

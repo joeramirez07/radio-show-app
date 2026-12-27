@@ -1,7 +1,9 @@
 // backend/live/liveServer.js
 // A tiny Icecast-compatible receiver. butt connects here and sends audio;
 // whatever arrives is passed straight on to everyone listening on the website.
+const fs = require('fs');
 const net = require('net');
+const tls = require('tls');
 const crypto = require('crypto');
 
 const MAX_HEADER = 16 * 1024;
@@ -187,18 +189,40 @@ function handleConnection(socket, password) {
   socket.on('data', onHead);
 }
 
-function start({ port, password }) {
+// The certificate that encrypts butt's connection, picked up again when it's renewed
+function openSecure({ cert, key }, onConnection) {
+  const read = () => ({ cert: fs.readFileSync(cert), key: fs.readFileSync(key) });
+  const server = tls.createServer(read(), onConnection);
+  server.on('tlsClientError', () => {}); // scanners and dropped connections
+  let seen = fs.statSync(cert).mtimeMs;
+  setInterval(() => {
+    try {
+      const now = fs.statSync(cert).mtimeMs;
+      if (now === seen) return;
+      server.setSecureContext(read());
+      seen = now;
+      console.log('[live] Using the renewed certificate');
+    } catch (e) {
+      console.warn(`[live] Couldn't read the renewed certificate: ${e.message}`);
+    }
+  }, 60 * 60 * 1000).unref();
+  return server;
+}
+
+// On a Mac, only programs on that Mac can broadcast. On a server, butt connects
+// over the internet, which is only allowed with a certificate.
+function start({ port, password, certificate }) {
   if (!password) {
     console.warn('[live] SOURCE_PASSWORD is not set, so butt cannot connect.');
     return null;
   }
-  // 127.0.0.1: only programs on this computer can broadcast
-  const server = net.createServer((s) => handleConnection(s, password));
+  const onConnection = (s) => handleConnection(s, password);
+  const server = certificate ? openSecure(certificate, onConnection) : net.createServer(onConnection);
   server.on('error', (e) => {
     console.error(`[live] Can't open port ${port}: ${e.message}`);
     process.exit(1);
   });
-  server.listen(port, '127.0.0.1', () => console.log(`[live] Waiting for butt on port ${port}`));
+  server.listen(port, certificate ? undefined : '127.0.0.1', () => console.log(`[live] Waiting for butt on port ${port}`));
   return server;
 }
 

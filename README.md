@@ -16,6 +16,23 @@ You need [Node.js](https://nodejs.org) and butt.
 
 The links are temporary. They change each time the station starts.
 
+## Run it on a server
+
+This gives the station a permanent address that stays up when the Mac is off.
+
+1. Rent a small Ubuntu 24.04 server (1 GB of memory is enough).
+2. Point your web address, and `www`, at the server.
+3. On the server, as root:
+
+   ```
+   curl -fsSLO https://raw.githubusercontent.com/joeramirez07/radio-show-app/main/deploy/setup.sh
+   bash setup.sh your-address.com
+   ```
+
+It prints the website address, the Admin password and the settings for butt. The station starts with the server and restarts itself after a crash. Run `larosa-update` to get new changes from GitHub.
+
+Guest links are made on the Admin page.
+
 ## Settings
 
 The first start creates `backend/.env` with random passwords. That file is never uploaded. It can also hold:

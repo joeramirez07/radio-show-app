@@ -27,6 +27,7 @@ app.use(express.json());
 /* ------------------- API -------------------- */
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/stream', require('./routes/stream'));
+app.use('/api/guests', guests.router);
 app.use('/api/weather', require('./routes/weather'));
 app.use('/api/shows', requireDb, require('./routes/shows'));
 app.use('/api/schedule', requireDb, require('./routes/schedule'));
@@ -41,7 +42,7 @@ if (fs.existsSync(path.join(distPath, 'index.html'))) {
 
 /* ------------------- Boot ------------------- */
 const port = process.env.PORT || 4000;
-const server = app.listen(port, (err) => {
+const server = app.listen(port, process.env.HOST, (err) => {
   if (err) {
     console.error(`Can't open port ${port}: ${err.message}`);
     process.exit(1);
@@ -49,6 +50,11 @@ const server = app.listen(port, (err) => {
   console.log(`The express app is listening on ${port}`);
 });
 guests.attach(server);
-live.start({ port: Number(process.env.SOURCE_PORT) || 8000, password: process.env.SOURCE_PASSWORD });
+const { SOURCE_PORT, SOURCE_PASSWORD, SOURCE_CERT, SOURCE_KEY } = process.env;
+live.start({
+  port: Number(SOURCE_PORT) || 8000,
+  password: SOURCE_PASSWORD,
+  certificate: SOURCE_CERT && SOURCE_KEY ? { cert: SOURCE_CERT, key: SOURCE_KEY } : null,
+});
 
 module.exports = app;

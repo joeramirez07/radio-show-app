@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiBase, getJson } from "../utils/api";
+import GuestControl from "../components/GuestControl/GuestControl";
 import "./AdminPage.css";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -10,11 +11,12 @@ export default function AdminPage() {
   const [form, setForm] = useState(EMPTY);
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [showsMessage, setShowsMessage] = useState("");
 
   useEffect(() => {
     getJson("/api/shows")
       .then(setShows)
-      .catch(() => setMessage("Can't load shows. The database isn't connected."));
+      .catch(() => setShowsMessage("The show database isn't connected, so shows can't be added."));
   }, []);
 
   const handleChange = (e) => {
@@ -80,6 +82,10 @@ export default function AdminPage() {
       </p>
       {message && <p className="error-message" role="alert">{message}</p>}
 
+      <GuestControl password={password} send={send} />
+
+      <h2>Add a Show</h2>
+      {showsMessage && <p>{showsMessage}</p>}
       <form onSubmit={addShow} className="show-form">
         <input
           type="text"

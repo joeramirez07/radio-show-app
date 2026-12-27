@@ -1,0 +1,48 @@
+.GuestControl {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+}
+
+.GuestControl h2 {
+  margin: 0 0 8px;
+  text-align: left;
+}
+
+.GuestControl p {
+  margin: 0 0 12px;
+}
+
+.GuestControl-link {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f1edf7;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.GuestControl-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.GuestControl button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #3b3354;
+  border-radius: 8px;
+  background: #3b3354;
+  color: #fff;
+}
+
+.GuestControl button:hover:not(:disabled) {
+  background: #5b5276;
+  color: #fff;
+}
+
+.GuestControl button:disabled {
+  border-color: #767082;
+  background: #767082;
+}
