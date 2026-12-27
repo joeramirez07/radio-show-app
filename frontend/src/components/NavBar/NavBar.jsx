@@ -16,7 +16,7 @@ export default function NavBar() {
 
       <div className="player">
         <div className="now-playing">
-          {status.live ? <><strong>On air:</strong> {status.title || 'La Rosa Radio'}</> : 'Off air'}
+          {status.live ? <><strong>On air:</strong> {status.title || 'Diamond Radio SF'}</> : 'Off air'}
         </div>
         <button onClick={toggle} disabled={!wanted && !status.live}>
           {wanted ? 'Stop' : 'Play'}

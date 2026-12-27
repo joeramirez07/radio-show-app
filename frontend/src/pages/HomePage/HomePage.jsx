@@ -1,6 +1,8 @@
 import { useRadio } from '../../context/RadioContext';
+import Diamonds from '../../components/Diamonds/Diamonds';
 import Sky from '../../components/Weather/Sky';
 import { useWeather } from '../../components/Weather/useWeather';
+import '@fontsource-variable/albert-sans';
 import './HomePage.css';
 
 const OUTSIDE = { sun: 'Sunny', rain: 'Raining', cloud: 'Cloudy', night: 'Clear' };
@@ -28,11 +30,13 @@ export default function HomePage() {
   }
 
   return (
-    <main className="Dusk">
+    <main className={`Dusk ${sky ? `is-${sky}` : ''}`}>
       <Sky sky={sky} />
       <div className="Radio">
-        <h1 className="Radio-name">La Rosa Radio</h1>
-        <p className="Radio-place">San Francisco, California</p>
+        <header>
+          <h1 className="Radio-name">Diamond Radio SF</h1>
+          <p className="Radio-place">San Francisco, California</p>
+        </header>
 
         <div className="Radio-body">
           <div className="Display" role="status">
@@ -70,12 +74,15 @@ export default function HomePage() {
           </label>
         </div>
       </div>
-      {sky && (
-        <p className="Outside">
-          {OUTSIDE[sky]} outside. Weather by{' '}
-          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
-        </p>
-      )}
+      <Diamonds />
+      <footer className="Foot">
+        {sky && (
+          <p>
+            {OUTSIDE[sky]} outside. Weather by{' '}
+            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+          </p>
+        )}
+      </footer>
     </main>
   );
 }

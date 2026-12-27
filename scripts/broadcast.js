@@ -1,4 +1,4 @@
-// scripts/broadcast.js: starts La Rosa Radio and makes a temporary public link.
+// scripts/broadcast.js: starts Diamond Radio SF and makes a temporary public link.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -74,7 +74,7 @@ async function startServer(port, guestCode) {
   let exited = false;
   server.on('exit', () => {
     exited = true;
-    if (!stopping) fail('The radio server stopped. Is La Rosa Radio already running in another window?');
+    if (!stopping) fail('The radio server stopped. Is Diamond Radio SF already running in another window?');
   });
   for (let i = 0; i < 60 && !exited; i++) {
     await new Promise((r) => setTimeout(r, 500));
@@ -113,7 +113,7 @@ function startTunnel(port) {
     t.on('exit', () => {
       clearTimeout(timer);
       resolve(null);
-      if (!stopping) console.log('\nThe friends link has closed. Restart La Rosa Radio to get a new one.');
+      if (!stopping) console.log('\nThe friends link has closed. Restart Diamond Radio SF to get a new one.');
     });
   });
 }
@@ -133,7 +133,7 @@ function startTunnel(port) {
 
   console.log(`
 ============================================================
-  LA ROSA RADIO IS READY
+  DIAMOND RADIO SF IS READY
 
   On this Mac:       http://localhost:${s.port}
   Link for friends (copy the whole line):

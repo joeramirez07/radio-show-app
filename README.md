@@ -1,4 +1,4 @@
-# La Rosa Radio
+# Diamond Radio SF
 
 A live internet radio station from San Francisco, California, hosted by DJ Joe Ramirez.
 
@@ -10,7 +10,7 @@ A live internet radio station from San Francisco, California, hosted by DJ Joe R
 
 You need [Node.js](https://nodejs.org) and butt.
 
-1. Double-click `Start La Rosa Radio.command`, or run `node scripts/broadcast.js`.
+1. Double-click `Start Diamond Radio SF.command`, or run `node scripts/broadcast.js`.
 2. The window shows a link for friends, a private link for a guest DJ, and the settings to copy into butt.
 3. Press Play in butt to go on air.
 
@@ -29,7 +29,7 @@ This gives the station a permanent address that stays up when the Mac is off.
    bash setup.sh your-address.com
    ```
 
-It prints the website address, the Admin password and the settings for butt. The station starts with the server and restarts itself after a crash. Run `larosa-update` to get new changes from GitHub.
+It prints the website address, the Admin password and the settings for butt. The station starts with the server and restarts itself after a crash. Run `diamondradio-update` to get new changes from GitHub.
 
 Guest links are made on the Admin page.
 

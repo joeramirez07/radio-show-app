@@ -5,8 +5,8 @@ export default function Shows() {
   // For now, just hardcode your shows here
   const shows = [
     {
-      title: "La Rosa — Soul Sundays",
-      image: "/images/larosa-sunday.jpg",
+      title: "Diamond — Soul Sundays",
+      image: "/images/diamondradio-sunday.jpg",
       time: "Sundays 8–10 PM",
       description: "Classic & modern soul selections."
     },
@@ -14,7 +14,7 @@ export default function Shows() {
       title: "Vinyl Sessions",
       image: "/images/vinyl.jpg",
       time: "Wednesdays 7–9 PM",
-      description: "Spinning from the La Rosa crates."
+      description: "Spinning from the Diamond Radio SF crates."
     },
     {
       title: "Warm Soul Mix",

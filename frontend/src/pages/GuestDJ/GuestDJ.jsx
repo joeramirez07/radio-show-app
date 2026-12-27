@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import Diamonds from '../../components/Diamonds/Diamonds';
 import Sky from '../../components/Weather/Sky';
 import { useWeather } from '../../components/Weather/useWeather';
 import { useRadio } from '../../context/RadioContext';
 import { GuestBroadcast } from '../../utils/guestBroadcast';
+import '@fontsource-variable/albert-sans';
 import '../HomePage/HomePage.css';
 import './GuestDJ.css';
 
@@ -200,19 +202,24 @@ export default function GuestDJ() {
   }
 
   return (
-    <main className="Dusk">
+    <main className={`Dusk ${sky ? `is-${sky}` : ''}`}>
       <Sky sky={sky} />
       <div className="Radio is-guest">
-        <h1 className="Radio-name">Guest DJ</h1>
-        <p className="Radio-place">La Rosa Radio, San Francisco</p>
+        <header>
+          <h1 className="Radio-name">Guest DJ</h1>
+          <p className="Radio-place">Diamond Radio SF, San Francisco</p>
+        </header>
         {body}
         {message && <p className="Guest-message" role="alert">{message}</p>}
       </div>
-      {sky && (
-        <p className="Outside">
-          Weather by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
-        </p>
-      )}
+      <Diamonds />
+      <footer className="Foot">
+        {sky && (
+          <p>
+            Weather by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+          </p>
+        )}
+      </footer>
     </main>
   );
 }

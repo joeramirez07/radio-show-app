@@ -2,21 +2,14 @@ import { useEffect, useRef } from 'react';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
-// One water bead, drawn once and reused: dark rim, light pooled at the bottom, a glint on top
+// One flat blue drop, drawn once and reused
 function makeBead() {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d');
-  const body = g.createRadialGradient(32, 42, 4, 32, 32, 30);
-  body.addColorStop(0, 'rgba(226, 232, 255, 0.62)');
-  body.addColorStop(0.6, 'rgba(160, 170, 215, 0.3)');
-  body.addColorStop(0.92, 'rgba(22, 20, 44, 0.5)');
-  body.addColorStop(1, 'rgba(22, 20, 44, 0)');
-  g.fillStyle = body;
-  g.fillRect(0, 0, 64, 64);
-  g.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  g.fillStyle = '#d3d9e3';
   g.beginPath();
-  g.ellipse(24, 19, 5, 3.4, -0.6, 0, Math.PI * 2);
+  g.arc(32, 32, 30, 0, Math.PI * 2);
   g.fill();
   return c;
 }

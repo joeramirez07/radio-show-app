@@ -1,73 +1,70 @@
-/* The guest DJ's page. Shares the panel, sky and button with the listener's page. */
+/* The guest DJ's page. Shares the colors, sky and button with the listener's page. */
 
-.Radio.is-guest {
-  max-width: 440px;
-  background: linear-gradient(rgba(44, 34, 68, 0.6), rgba(30, 25, 52, 0.66));
-}
+.is-guest { gap: 22px; }
 
 .Guest-note,
 .Guest-message,
 .Guest-advice {
-  margin: 20px 0 0;
-  font-size: 1rem;
-  font-weight: 700;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
   line-height: 1.5;
 }
 
+.is-guest > .Listen { margin-top: 0; }
+
 .Guest-message {
-  margin-top: 18px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(20, 14, 38, 0.6);
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--pink);
+  color: #102a63;
+  font-weight: 600;
 }
 
 .Guest-form {
   display: grid;
   gap: 18px;
-  margin-top: 24px;
   padding: 0;
   border: 0;
 }
 
-.Guest-form .Listen,
-.Guest-form .Guest-message,
-.Guest-form .Guest-advice {
-  margin-top: 0;
-}
+.Guest-form .Listen { margin-top: 4px; }
 
 .Guest-form label {
   display: grid;
   gap: 7px;
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .Guest-form select,
 .Guest-form label > input:not([type='checkbox']) {
   width: 100%;
   min-width: 0;
-  height: 46px;
-  padding: 0 13px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 12px;
-  background-color: rgba(20, 14, 38, 0.55);
-  color: #fff;
+  height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  background-color: var(--paper);
+  color: var(--ink);
   font: inherit;
   font-size: 1rem;
+  text-align: center;
+  text-align-last: center;
+  text-transform: lowercase;
 }
 
 .Guest-form option {
-  color: #221a38;
   background: #fff;
+  color: #102a63;
 }
 
-.Guest-form input:disabled {
-  opacity: 0.75;
-}
+.Guest-form input:disabled { opacity: 0.75; }
 
 .Guest-form .Guest-check {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   min-height: 32px;
   margin-top: 6px;
@@ -78,11 +75,11 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: #b5a4e4;
+  accent-color: var(--ink);
 }
 
 .Guest-form :is(select, input):focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--pink);
   outline-offset: 2px;
 }
 
@@ -95,27 +92,26 @@
 
 .Meter i {
   position: relative;
-  height: 12px;
+  height: 14px;
   overflow: hidden;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #86b3d6, #a594d6 55%, #e5a0bd 82%, #ff6f7f 96%);
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--pink) 94%, #d5263d 94%);
 }
 
 .Meter i::after {
   position: absolute;
   inset: 0 0 0 auto;
   width: var(--cover);
-  background: #241c3c;
+  background: var(--paper);
   content: '';
 }
 
 .Guest-live p {
   margin: 0;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.5;
 }
 
-.Guest-live .Display-title {
-  font-size: 1.25rem;
-}
+.Guest-live .Display-title { font-size: 1.5rem; font-weight: 700; }
