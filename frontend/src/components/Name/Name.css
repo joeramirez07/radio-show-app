@@ -1,0 +1,5 @@
+/* Proportions from Joe's Illustrator file: a little wide, evenly spaced */
+.Names { display: grid; gap: 7px; }
+.Name { width: 250px; height: 30px; fill: var(--one); }
+.Name:nth-child(2) { fill: var(--two); }
+.Name:nth-child(3) { fill: var(--three); }

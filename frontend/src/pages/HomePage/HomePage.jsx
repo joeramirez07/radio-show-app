@@ -1,6 +1,5 @@
 import { useRadio } from '../../context/RadioContext';
-import Diamonds from '../../components/Diamonds/Diamonds';
-import Sky from '../../components/Weather/Sky';
+import Name from '../../components/Name/Name';
 import { useWeather } from '../../components/Weather/useWeather';
 import '@fontsource-variable/albert-sans';
 import './HomePage.css';
@@ -30,55 +29,42 @@ export default function HomePage() {
   }
 
   return (
-    <main className={`Dusk ${sky ? `is-${sky}` : ''}`}>
-      <Sky sky={sky} />
-      <div className="Radio">
-        <header>
-          <h1 className="Radio-name">Diamond Radio SF</h1>
-          <p className="Radio-place">San Francisco, California</p>
-        </header>
+    <main className={`Page ${sky ? `is-${sky}` : ''}`}>
+      <div className="Station">
+        <h1><Name /></h1>
 
-        <div className="Radio-body">
-          <div className="Display" role="status">
-            <p className="Display-title">
-              <span className={status.live ? 'Lamp is-on' : 'Lamp'} aria-hidden="true" />
-              {title}
-            </p>
-            {status.dj && (
-              <p className="Display-dj">DJ {status.dj}{status.live ? ' is spinning' : ''}</p>
-            )}
-            <p className="Display-detail">{detail}</p>
-          </div>
-
-          <button className="Listen" onClick={toggle} disabled={!wanted && !status.live}>
-            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-              {wanted ? <rect x="4" y="4" width="12" height="12" rx="1" /> : <path d="M5 2.5v15L17.5 10z" />}
-            </svg>
-            {wanted ? 'Stop' : 'Listen'}
-          </button>
-
-          <label className="Volume">
-            Volume
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value={volume}
-              style={{ '--level': `${volume * 100}%` }}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              onPointerUp={releaseVolume}
-              onTouchEnd={releaseVolume}
-              onKeyUp={releaseVolume}
-            />
-          </label>
+        <div className="Show" role="status">
+          <p>{title}</p>
+          {status.dj && status.live && <p>dj {status.dj}</p>}
+          <p className="Show-detail">{detail}</p>
         </div>
+
+        <button className="Listen" onClick={toggle} disabled={!wanted && !status.live}>
+          {wanted ? 'Stop' : 'Listen'}
+        </button>
+
+        <label className="Volume">
+          <span>Volume</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value={volume}
+            style={{ '--level': `${volume * 100}%` }}
+            onChange={(e) => setVolume(Number(e.target.value))}
+            onPointerUp={releaseVolume}
+            onTouchEnd={releaseVolume}
+            onKeyUp={releaseVolume}
+          />
+        </label>
       </div>
-      <Diamonds />
-      <footer className="Foot">
+
+      <footer className="Outside">
+        <p>San Francisco, California</p>
         {sky && (
           <p>
-            {OUTSIDE[sky]} outside. Weather by{' '}
+            {OUTSIDE[sky]} outside, says{' '}
             <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
           </p>
         )}
