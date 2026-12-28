@@ -96,26 +96,65 @@ async function findCloudflared() {
   return has('cloudflared');
 }
 
-function startTunnel(port) {
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Cloudflare sometimes hands out a link that never appears on the internet.
+// Asking a public address book, not this Mac's own, keeps an early "no" from being remembered here.
+async function linkExists(link) {
+  const ask = `https://cloudflare-dns.com/dns-query?type=A&name=${new URL(link).hostname}`;
+  let answered = false;
+  for (let i = 0; i < 15 && !stopping; i++) {
+    try {
+      const r = await fetch(ask, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(5000) });
+      if (r.ok) {
+        if ((await r.json()).Answer?.length) return true;
+        answered = true;
+      }
+    } catch { /* ask again */ }
+    await wait(2000);
+  }
+  return !answered; // no address book to ask, so trust the link
+}
+
+function openTunnel(port, extra) {
+  const t = spawn('cloudflared', ['tunnel', ...extra, '--url', `http://127.0.0.1:${port}`]);
+  children.push(t);
+  let inUse = false;
+  const close = () => { inUse = false; t.kill(); };
+  const keep = () => { inUse = true; };
   return new Promise((resolve) => {
-    const t = spawn('cloudflared', ['tunnel', '--url', `http://127.0.0.1:${port}`]);
-    children.push(t);
     let log = '';
-    const timer = setTimeout(() => resolve(null), 45000);
+    const done = (link) => { clearTimeout(timer); resolve({ link, close, keep }); };
+    const timer = setTimeout(() => done(null), 45000);
     const read = (d) => {
       log = (log + d).slice(-20000);
-      const url = log.match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/)?.[0];
-      if (url) { clearTimeout(timer); resolve(url); }
+      const link = log.match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/)?.[0];
+      if (link) done(link);
     };
     t.stdout.on('data', read);
     t.stderr.on('data', read);
-    t.on('error', () => { clearTimeout(timer); resolve(null); });
+    t.on('error', () => done(null));
     t.on('exit', () => {
-      clearTimeout(timer);
-      resolve(null);
-      if (!stopping) console.log('\nThe friends link has closed. Restart Diamond Radio SF to get a new one.');
+      done(null);
+      if (inUse && !stopping) console.log('\nThe friends link has closed. Restart Diamond Radio SF to get a new one.');
     });
   });
+}
+
+// Tries up to three links. After the first, it connects the older, sturdier way.
+async function startTunnel(port) {
+  console.log('\nMaking your friends link and checking that it works...');
+  for (const extra of [[], ['--protocol', 'http2'], ['--protocol', 'http2']]) {
+    if (stopping) return null;
+    const tunnel = await openTunnel(port, extra);
+    if (tunnel.link && await linkExists(tunnel.link)) {
+      tunnel.keep();
+      return tunnel.link;
+    }
+    tunnel.close();
+    if (!stopping) console.log('That link did not work. Trying another one...');
+  }
+  return null;
 }
 
 (async () => {
@@ -129,7 +168,8 @@ function startTunnel(port) {
   // Keep the Mac awake while broadcasting
   if (process.platform === 'darwin') children.push(spawn('caffeinate', ['-i', '-w', String(process.pid)]));
 
-  const link = (await findCloudflared()) ? await startTunnel(s.port) : null;
+  const hasTool = await findCloudflared();
+  const link = hasTool ? await startTunnel(s.port) : null;
 
   console.log(`
 ============================================================
@@ -137,7 +177,7 @@ function startTunnel(port) {
 
   On this Mac:       http://localhost:${s.port}
   Link for friends (copy the whole line):
-${link || '  not available (cloudflared is missing or did not connect)'}
+${link || '  not available (Cloudflare did not give a working link. Wait a minute and start again)'}
 
   Link for a guest DJ (private, only send it to your guest):
 ${link || `http://localhost:${s.port}`}/dj#${guestCode}
@@ -158,7 +198,7 @@ ${link || `http://localhost:${s.port}`}/dj#${guestCode}
   The Admin page password is ADMIN_PASSWORD in backend/.env
   Keep this window open. Press Control-C to stop.
 ============================================================
-${link ? '' : '\n  To get the link, install cloudflared, then start this again:\n  https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/\n'}`);
+${link || hasTool ? '' : '\n  To get the link, install cloudflared, then start this again:\n  https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/\n'}`);
 
   readline.createInterface({ input: process.stdin }).on('line', (line) => {
     if (line.trim().toLowerCase() !== 'kick') return;
