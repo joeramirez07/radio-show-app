@@ -16,15 +16,15 @@ const LETTERS = [
   'M987.1 134.2C983.3 133.2 982.7 125.3 986.2 122.2C990.6 118.3 1000.0 124.7 997.5 129.8C996.2 132.5 990.3 135.0 987.1 134.2Z',
 ];
 
-// Stacked three times, one color each
-export default function Name() {
+// One line per color. Tapping it changes the page's color.
+export default function Name({ lines, onTap }) {
   return (
-    <span className="Names" role="img" aria-label="diamond radio sf">
-      {[1, 2, 3].map((n) => (
-        <svg key={n} className="Name" viewBox="0 0 1000 142.1" preserveAspectRatio="none" aria-hidden="true">
+    <button className="Names" type="button" onClick={onTap} aria-label="diamond radio sf. Change the color.">
+      {lines.map((color, i) => (
+        <svg key={i} viewBox="0 0 1000 142.1" preserveAspectRatio="none" fill={color} aria-hidden="true">
           {LETTERS.map((d) => <path key={d} d={d} />)}
         </svg>
       ))}
-    </span>
+    </button>
   );
 }

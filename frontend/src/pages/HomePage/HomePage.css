@@ -1,12 +1,6 @@
 /* The listener's page: Joe's handwriting three times, small, in the middle of one flat color.
-   The color is the weather outside. */
+   The color comes from useLook.js. */
 .Page {
-  --paper: #d898b5;
-  --ink: #1b1b1f;
-  --one: #fff;
-  --two: #1a439d;
-  --three: #1b1b1f;
-
   display: grid;
   grid-template-rows: 1fr auto;
   justify-items: center;
@@ -20,11 +14,8 @@
   font-weight: 500;
   text-align: center;
   text-transform: lowercase;
-  transition: background-color 2s, color 2s;
+  transition: background-color 0.4s, color 0.4s;
 }
-.Page.is-cloud { --paper: #f5eee0; --one: #d898b5; }
-.Page.is-rain { --paper: #b9c8e0; }
-.Page.is-night { --paper: #1a439d; --ink: #f5eee0; --two: #d898b5; --three: #b9c8e0; }
 .Page p { margin: 0; line-height: 1.55; }
 
 .Station {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Name from '../../components/Name/Name';
+import { useLook } from '../../components/Name/useLook';
 import { useWeather } from '../../components/Weather/useWeather';
 import { useRadio } from '../../context/RadioContext';
 import { GuestBroadcast } from '../../utils/guestBroadcast';
@@ -35,6 +36,7 @@ function advice(peaks) {
 }
 
 export default function GuestDJ() {
+  const look = useLook();
   const { sky } = useWeather();
   const { status } = useRadio();
   const [cast] = useState(() => new GuestBroadcast());
@@ -201,10 +203,10 @@ export default function GuestDJ() {
   }
 
   return (
-    <main className={`Page ${sky ? `is-${sky}` : ''}`}>
+    <main className="Page" style={look.style}>
       <div className="Station is-guest">
         <h1>
-          <Name />
+          <Name lines={look.lines} onTap={look.change} />
           <span className="Guest-heading">Guest DJ</span>
         </h1>
         {body}

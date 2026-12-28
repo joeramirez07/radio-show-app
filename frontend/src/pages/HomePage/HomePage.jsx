@@ -1,5 +1,6 @@
 import { useRadio } from '../../context/RadioContext';
 import Name from '../../components/Name/Name';
+import { useLook } from '../../components/Name/useLook';
 import { useWeather } from '../../components/Weather/useWeather';
 import '@fontsource-variable/albert-sans';
 import './HomePage.css';
@@ -15,6 +16,7 @@ function onAirFor(startedAt) {
 
 export default function HomePage() {
   const { status, wanted, playing, toggle, volume, setVolume, releaseVolume } = useRadio();
+  const look = useLook();
   const { sky } = useWeather();
 
   let title = 'Off air';
@@ -29,9 +31,9 @@ export default function HomePage() {
   }
 
   return (
-    <main className={`Page ${sky ? `is-${sky}` : ''}`}>
+    <main className="Page" style={look.style}>
       <div className="Station">
-        <h1><Name /></h1>
+        <h1><Name lines={look.lines} onTap={look.change} /></h1>
 
         <div className="Show" role="status">
           <p>{title}</p>

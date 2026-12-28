@@ -1,5 +1,14 @@
 /* Proportions from Joe's Illustrator file: a little wide, evenly spaced */
-.Names { display: grid; gap: 7px; }
-.Name { width: 250px; height: 30px; fill: var(--one); }
-.Name:nth-child(2) { fill: var(--two); }
-.Name:nth-child(3) { fill: var(--three); }
+.Names {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  height: 104px; /* three lines, so one line sits in the middle of the same space */
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.Names:hover { border: 0; background: none; }
+.Names:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; border-radius: 4px; }
+.Names svg { display: block; width: 250px; height: 30px; transition: fill 0.4s; }
