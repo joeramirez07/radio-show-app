@@ -1,5 +1,6 @@
-// scripts/broadcast.js: starts Diamond Radio SF and makes a temporary public link.
+// scripts/broadcast.js: starts Diamond Radio SF and puts it on its web address.
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const readline = require('readline/promises');
@@ -61,6 +62,7 @@ function loadSettings() {
     port: get('PORT') || '4000',
     sourcePort: get('SOURCE_PORT') || '8000',
     password: get('SOURCE_PASSWORD'),
+    address: get('PUBLIC_ADDRESS') || 'diamondradiosf.stream',
   };
 }
 
@@ -98,12 +100,14 @@ async function findCloudflared() {
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Cloudflare sometimes hands out a link that never appears on the internet.
-// Asking a public address book, not this Mac's own, keeps an early "no" from being remembered here.
-async function linkExists(link) {
+// True once the internet knows the link, false if it still doesn't after this many seconds.
+// Asks a public address book, not this Mac's own: opening a link too early makes the Mac
+// remember a "no such site" for a while.
+async function linkWorks(link, seconds) {
   const ask = `https://cloudflare-dns.com/dns-query?type=A&name=${new URL(link).hostname}`;
+  const until = Date.now() + seconds * 1000;
   let answered = false;
-  for (let i = 0; i < 15 && !stopping; i++) {
+  while (Date.now() < until && !stopping) {
     try {
       const r = await fetch(ask, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(5000) });
       if (r.ok) {
@@ -111,50 +115,97 @@ async function linkExists(link) {
         answered = true;
       }
     } catch { /* ask again */ }
-    await wait(2000);
+    await wait(3000);
   }
   return !answered; // no address book to ask, so trust the link
 }
 
-function openTunnel(port, extra) {
-  const t = spawn('cloudflared', ['tunnel', ...extra, '--url', `http://127.0.0.1:${port}`]);
-  children.push(t);
-  let inUse = false;
-  const close = () => { inUse = false; t.kill(); };
-  const keep = () => { inUse = true; };
+function startTunnel(port) {
   return new Promise((resolve) => {
+    const t = spawn('cloudflared', ['tunnel', '--url', `http://127.0.0.1:${port}`]);
+    children.push(t);
     let log = '';
-    const done = (link) => { clearTimeout(timer); resolve({ link, close, keep }); };
-    const timer = setTimeout(() => done(null), 45000);
+    const timer = setTimeout(() => resolve(null), 45000);
     const read = (d) => {
       log = (log + d).slice(-20000);
-      const link = log.match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/)?.[0];
-      if (link) done(link);
+      const url = log.match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/)?.[0];
+      if (url) { clearTimeout(timer); resolve(url); }
     };
     t.stdout.on('data', read);
     t.stderr.on('data', read);
-    t.on('error', () => done(null));
+    t.on('error', () => { clearTimeout(timer); resolve(null); });
     t.on('exit', () => {
-      done(null);
-      if (inUse && !stopping) console.log('\nThe friends link has closed. Restart Diamond Radio SF to get a new one.');
+      clearTimeout(timer);
+      resolve(null);
+      if (!stopping) console.log('\nThe friends link has closed. Restart Diamond Radio SF to get a new one.');
     });
   });
 }
 
-// Tries up to three links. After the first, it connects the older, sturdier way.
-async function startTunnel(port) {
-  console.log('\nMaking your friends link and checking that it works...');
-  for (const extra of [[], ['--protocol', 'http2'], ['--protocol', 'http2']]) {
-    if (stopping) return null;
-    const tunnel = await openTunnel(port, extra);
-    if (tunnel.link && await linkExists(tunnel.link)) {
-      tunnel.keep();
-      return tunnel.link;
-    }
-    tunnel.close();
-    if (!stopping) console.log('That link did not work. Trying another one...');
+const TUNNEL = 'diamondradio';
+
+// The station's own address. Works on a Mac that has run "cloudflared tunnel login" once.
+// Gives null if it can't connect, and then the station uses a temporary link instead.
+function startOwnAddress(port, address) {
+  if (!fs.existsSync(path.join(os.homedir(), '.cloudflared/cert.pem'))) return null;
+  const setup = (...args) => {
+    const r = spawnSync('cloudflared', ['tunnel', ...args], { encoding: 'utf8', timeout: 30000 });
+    return { ok: r.status === 0, said: `${r.stdout || ''}${r.stderr || ''}`.trim() };
+  };
+  const made = setup('create', TUNNEL); // only makes it the first time
+  const pointed = made.ok || /already exists/i.test(made.said) ? setup('route', 'dns', TUNNEL, address) : made;
+  if (!pointed.ok) {
+    console.log(`\nCould not set up ${address}:\n${pointed.said}\n`);
+    return null;
   }
-  return null;
+  return new Promise((resolve) => {
+    const t = spawn('cloudflared', ['tunnel', 'run', '--url', `http://127.0.0.1:${port}`, TUNNEL]);
+    children.push(t);
+    let log = '';
+    let connected = false;
+    const giveUp = () => {
+      if (connected || stopping) return;
+      clearTimeout(timer);
+      t.kill();
+      console.log(`\nCould not connect ${address}:\n${log.trim().split('\n').slice(-3).join('\n')}\n`);
+      resolve(null);
+    };
+    const timer = setTimeout(giveUp, 45000);
+    const read = (d) => {
+      log = (log + d).slice(-20000);
+      if (connected || !/Registered tunnel connection/i.test(log)) return;
+      connected = true;
+      clearTimeout(timer);
+      resolve(`https://${address}`);
+    };
+    t.stdout.on('data', read);
+    t.stderr.on('data', read);
+    t.on('error', giveUp);
+    t.on('exit', () => {
+      if (!connected) giveUp();
+      else if (!stopping) console.log(`\n${address} has disconnected. Restart Diamond Radio SF to bring it back.`);
+    });
+  });
+}
+
+// New links sometimes take 5 to 25 minutes to appear on the internet
+async function announceWhenReady(link, guestLink) {
+  if (await linkWorks(link, 40 * 60)) {
+    console.log(`
+============================================================
+  YOUR LINK IS READY. Send this to friends:
+${link}
+
+  Guest DJ link (private):
+${guestLink()}
+============================================================
+`);
+    if (process.platform === 'darwin') {
+      spawn('osascript', ['-e', 'display notification "Your friends link is ready. It is in the Terminal window." with title "diamond radio sf" sound name "Glass"']);
+    }
+  } else if (!stopping) {
+    console.log('\nThe friends link never came up. Press Control-C and start again to get another.\n');
+  }
 }
 
 (async () => {
@@ -169,7 +220,11 @@ async function startTunnel(port) {
   if (process.platform === 'darwin') children.push(spawn('caffeinate', ['-i', '-w', String(process.pid)]));
 
   const hasTool = await findCloudflared();
-  const link = hasTool ? await startTunnel(s.port) : null;
+  if (hasTool) console.log('\nMaking your friends link...');
+  const link = hasTool ? await startOwnAddress(s.port, s.address) || await startTunnel(s.port) : null;
+  const ready = Boolean(link) && await linkWorks(link, 20);
+  const guestLink = () => `${link || `http://localhost:${s.port}`}/dj#${guestCode}`;
+  const later = '  not ready yet. You can go on air now. It will show up here, with a\n  sound, when it works. That can take 5 to 25 minutes.';
 
   console.log(`
 ============================================================
@@ -177,13 +232,15 @@ async function startTunnel(port) {
 
   On this Mac:       http://localhost:${s.port}
   Link for friends (copy the whole line):
-${link || '  not available (Cloudflare did not give a working link. Wait a minute and start again)'}
+${ready ? link : link ? later : '  not available (cloudflared is missing or did not connect)'}
 
   Link for a guest DJ (private, only send it to your guest):
-${link || `http://localhost:${s.port}`}/dj#${guestCode}
+${ready || !link ? guestLink() : '  shows up together with the friends link'}
 
   To cut a guest off: press Play in butt, or type kick here and
   press Return. Kick also makes a new guest link.
+
+  To see your links again: type links here and press Return.
 
   butt settings (Settings > Main > Server > Add):
     Type:        Icecast
@@ -200,10 +257,16 @@ ${link || `http://localhost:${s.port}`}/dj#${guestCode}
 ============================================================
 ${link || hasTool ? '' : '\n  To get the link, install cloudflared, then start this again:\n  https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/\n'}`);
 
+  if (link && !ready) announceWhenReady(link, guestLink);
+
   readline.createInterface({ input: process.stdin }).on('line', (line) => {
-    if (line.trim().toLowerCase() !== 'kick') return;
+    const typed = line.trim().toLowerCase();
+    if (typed === 'links' || typed === 'link') {
+      console.log(`\n  Link for friends:\n${link || `http://localhost:${s.port}`}\n\n  Link for a guest DJ (private):\n${guestLink()}\n`);
+    }
+    if (typed !== 'kick') return;
     guestCode = newGuestCode();
     server.send({ kick: true, guestCode });
-    console.log(`\nThe old guest link no longer works. New guest DJ link:\n${link || `http://localhost:${s.port}`}/dj#${guestCode}\n`);
+    console.log(`\nThe old guest link no longer works. New guest DJ link:\n${guestLink()}\n`);
   });
 })();

@@ -2,7 +2,7 @@
 
 A live internet radio station from San Francisco, California, hosted by DJ Joe Ramirez.
 
-- **Listeners** open one page and press Listen. The background follows the real weather in San Francisco.
+- **Listeners** open one page and press Listen. The colors change on every visit.
 - **The host** broadcasts from [butt](https://danielnoethen.de/butt/) and an audio interface.
 - **Guest DJs** go live from their browser with a private link. Nothing to install.
 
@@ -14,7 +14,17 @@ You need [Node.js](https://nodejs.org) and butt.
 2. The window shows a link for friends, a private link for a guest DJ, and the settings to copy into butt.
 3. Press Play in butt to go on air.
 
-The links are temporary. They change each time the station starts.
+The guest link changes each time the station starts, so old guests can't come back on their own. Type `links` in the window to see both links again, or `kick` to cut a guest off and make a new guest link.
+
+### Use your own web address
+
+Without this, the link for friends is a temporary one that changes every time. With it, the link is always the same. The page only loads while the station is running.
+
+1. Buy a web address at Cloudflare, or move yours there.
+2. Run `cloudflared tunnel login` once and pick that address.
+3. If it isn't `diamondradiosf.stream`, add `PUBLIC_ADDRESS=your-address.com` to `backend/.env`.
+
+The next start connects it. Never share the files in `~/.cloudflared`.
 
 ## Run it on a server
 
@@ -40,6 +50,7 @@ The first start creates `backend/.env` with random passwords. That file is never
 | Setting | What it does |
 | --- | --- |
 | `MONGODB_URI` | Database for the show schedule. Optional: live audio works without it. |
+| `PUBLIC_ADDRESS` | The station's web address, `diamondradiosf.stream` by default |
 | `PORT` | Website port, 4000 by default |
 | `SOURCE_PORT` | Port butt connects to, 8000 by default |
 
